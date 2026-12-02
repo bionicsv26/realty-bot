@@ -12,6 +12,9 @@ import {
   KINDS,
   LAND_AREAS,
   URGENCIES,
+  ALL_AREAS,
+  ALL_BUDGETS,
+  ALL_CATEGORIES,
   type Kind,
   type Option,
 } from "../domain/options.js";
@@ -39,13 +42,6 @@ function kbOf(options: readonly Option[], perRow = 2): InlineKeyboard {
   return kb;
 }
 
-function uniq(...groups: readonly (readonly Option[])[]): Option[] {
-  const seen = new Map<string, Option>();
-  for (const g of groups)
-    for (const o of g) if (!seen.has(o.id)) seen.set(o.id, o);
-  return [...seen.values()];
-}
-
 /**
  * Экшены окна должны быть объявлены статически, а набор вариантов зависит
  * от состояния. Регистрируем объединение и проверяем принадлежность в рантайме.
@@ -66,10 +62,6 @@ function pick(
   }
   return out;
 }
-
-const ALL_CATEGORIES = uniq(CATEGORIES.flat_new, CATEGORIES.flat_old);
-const ALL_AREAS = uniq(AREAS.flat, AREAS.house, AREAS.dacha);
-const ALL_BUDGETS = uniq(BUDGETS.cheap, BUDGETS.resale, BUDGETS.default);
 
 const categoriesOf = (s: LeadState) =>
   CATEGORIES[s.kind === "flat_old" ? "flat_old" : "flat_new"];
@@ -194,7 +186,7 @@ export function createLeadDialog() {
       {
         id: "district",
         render: () => ({
-          text: "Выберите район в Туле:",
+          text: "Выберите район в Ставрополе:",
           keyboard: kbOf(DISTRICTS, 1),
         }),
         actions: pick(
@@ -278,7 +270,15 @@ export function createLeadDialog() {
             ? `${fullName} (@${u.username})`.trim()
             : fullName || String(u?.id ?? "");
 
-          await submitLead(ctx.data, userInfo);
+          const ok = await submitLead(ctx.data, userInfo, ctx.api);
+          if (!ok) {
+            ctx.data.error =
+              "Не получилось отправить заявку. Попробуйте ещё раз.";
+            await m.show(ctx);
+            return;
+          }
+
+          delete ctx.data.error;
           await m.goTo(ctx, nextStep("contact", ctx.data));
         },
       },

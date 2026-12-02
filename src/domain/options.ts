@@ -79,11 +79,11 @@ export const FLOORS: readonly Option[] = [
 ];
 
 export const DISTRICTS: readonly Option[] = [
-  { id: "central", label: "Центральный район" },
-  { id: "proletarsky", label: "Пролетарский район" },
-  { id: "zarechensky", label: "Зареченский район" },
-  { id: "sovetsky", label: "Советский район" },
-  { id: "privokzalny", label: "Привокзальный район" },
+  { id: "central", label: "Центральный" },
+  { id: "proletarsky", label: "Пролетарский" },
+  { id: "zarechensky", label: "Зареченский" },
+  { id: "sovetsky", label: "Советский" },
+  { id: "privokzalny", label: "Привокзальный" },
   { id: "other", label: "Другое" },
 ];
 
@@ -122,4 +122,27 @@ export function labelOf(
 ): string {
   if (!id) return "";
   return options.find((o) => o.id === id)?.label ?? "";
+}
+
+export function uniq(...groups: readonly (readonly Option[])[]): Option[] {
+  const seen = new Map<string, Option>();
+  for (const g of groups)
+    for (const o of g) if (!seen.has(o.id)) seen.set(o.id, o);
+  return [...seen.values()];
+}
+
+export const ALL_CATEGORIES = uniq(CATEGORIES.flat_new, CATEGORIES.flat_old);
+export const ALL_AREAS = uniq(AREAS.flat, AREAS.house, AREAS.dacha);
+export const ALL_BUDGETS = uniq(BUDGETS.cheap, BUDGETS.resale, BUDGETS.default);
+
+export function labelIn(
+  groups: readonly (readonly Option[])[],
+  id: string | undefined,
+): string {
+  if (!id) return "";
+  for (const g of groups) {
+    const hit = g.find((o) => o.id === id);
+    if (hit) return hit.label;
+  }
+  return "";
 }
