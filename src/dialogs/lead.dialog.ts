@@ -293,7 +293,13 @@ export function createLeadDialog() {
           keyboard: new InlineKeyboard().text("Да", "menu"),
         }),
         actions: {
-          menu: (ctx, m) => m.restart(ctx, "lead"),
+          menu: async (ctx, m) => {
+            const data = ctx.data as Record<string, unknown>;
+            for (const k of Object.keys(data)) delete data[k];
+
+            await m.goTo(ctx, "menu");
+            ctx.frame.history.length = 0;
+          },
         },
       },
     ],

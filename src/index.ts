@@ -34,6 +34,7 @@ const manager = new DialogManager<LeadState, Step>({
   rootDialogId: "lead",
   logger,
   negotiateLanguage: false,
+  maxHistory: 20,
 });
 manager.registerDialog(createLeadDialog());
 
