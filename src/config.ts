@@ -7,6 +7,7 @@ const schema = z.object({
   GOOGLE_SHEETS_CREDENTIALS: z.string().min(1),
   GOOGLE_SHEETS_ID: z.string().min(1),
   CHANNEL_ID: z.coerce.number().int(),
+  LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
 });
 
 const parsed = schema.safeParse(process.env);
