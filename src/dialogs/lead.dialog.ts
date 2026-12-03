@@ -1,4 +1,4 @@
-import { InlineKeyboard } from "grammy";
+import { InlineKeyboard, type Api } from "grammy";
 import {
   createDialogKit,
   type WindowActionHandler,
@@ -25,12 +25,17 @@ import {
   type LeadState,
   type Step,
 } from "../domain/flow.js";
-import { submitLead } from "../services/submit.js";
 import z from "zod";
 
 type Action = WindowActionHandler<LeadState, Step>;
 
 const { dialog } = createDialogKit<LeadState, Step>();
+
+export type SubmitLead = (
+  state: LeadState,
+  userInfo: string,
+  api: Api,
+) => Promise<boolean>;
 
 // ─── Хелперы ────────────────────────────────────────────────────────────────
 function kbOf(options: readonly Option[], perRow = 2): InlineKeyboard {
@@ -75,7 +80,7 @@ const WELCOME =
   "Вы мечтаете — Я воплощаю! 💫";
 
 // ─── Диалог ─────────────────────────────────────────────────────────────────
-export function createLeadDialog() {
+export function createLeadDialog(submit: SubmitLead) {
   return dialog({
     id: "lead",
     initialData: (): LeadState => ({}),
@@ -270,7 +275,7 @@ export function createLeadDialog() {
             ? `${fullName} (@${u.username})`.trim()
             : fullName || String(u?.id ?? "");
 
-          const ok = await submitLead(ctx.data, userInfo, ctx.api);
+          const ok = await submit(ctx.data, userInfo, ctx.api);
           if (!ok) {
             ctx.data.error =
               "Не получилось отправить заявку. Попробуйте ещё раз.";

@@ -10,6 +10,7 @@ import { config } from "./config.js";
 import { logger } from "./logger.js";
 import { createLeadDialog } from "./dialogs/lead.dialog.js";
 import type { LeadState, Step } from "./domain/flow.js";
+import { submitLead } from "./services/submit.js";
 
 type Ctx = DialogContext<LeadState>;
 
@@ -36,7 +37,7 @@ const manager = new DialogManager<LeadState, Step>({
   negotiateLanguage: false,
   maxHistory: 20,
 });
-manager.registerDialog(createLeadDialog());
+manager.registerDialog(createLeadDialog(submitLead));
 
 bot.command("start", (ctx) => manager.restart(ctx, "lead"));
 
