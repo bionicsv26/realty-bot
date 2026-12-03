@@ -21,3 +21,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Node берём только LTS. Нечётные версии (25, 27) не для продакшена.
+      # Следующий LTS — 26, перейдём вручную.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
