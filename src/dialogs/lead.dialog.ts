@@ -75,8 +75,8 @@ const budgetsOf = (s: LeadState) => BUDGETS[budgetGroup(s.kind ?? "other")];
 const always = (options: readonly Option[]) => () => options;
 
 const WELCOME =
-  "👋 Добро пожаловать в бот брокера Александра Александрова «Недвижимость Ставрополя 24/7»!\n" +
-  "Готов помочь с недвижимостью Ставрополя.\n" +
+  "👋 Добро пожаловать в бот «Недвижимость Вашего города 24/7»!\n" +
+  "Помогу подобрать или продать недвижимость.\n" +
   "Вы мечтаете — Я воплощаю! 💫";
 
 // ─── Диалог ─────────────────────────────────────────────────────────────────
@@ -94,7 +94,7 @@ export function createLeadDialog(submit: SubmitLead) {
             .text("🏠 Хочу купить", "buy")
             .text("🏠 Хочу продать", "sell")
             .row()
-            .url("Информация", "https://taplink.cc/alexandrovrealty"),
+            .url('О библиотеке', 'https://github.com/bionicsv26/grammy-dialogs'),
         }),
         actions: {
           buy: async (ctx, m) => {
