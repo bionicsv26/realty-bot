@@ -7,7 +7,7 @@ import {
   type DialogSession,
 } from "@bionicsv/grammy-dialogs";
 import { config } from "./config.js";
-import { logger } from "./logger.js";
+import { flushLogs, logger } from "./logger.js";
 import { createLeadDialog } from "./dialogs/lead.dialog.js";
 import type { LeadState, Step } from "./domain/flow.js";
 import { submitLead } from "./services/submit.js";
@@ -55,10 +55,28 @@ bot.catch((err) => {
   logger.error("Unhandled bot error", { error: String(err.error) });
 });
 
-process.once("SIGINT", () => void bot.stop());
-process.once("SIGTERM", () => void bot.stop());
+let stopping = false;
 
-void bot.start({
-  drop_pending_updates: true,
-  onStart: (me) => logger.info("Polling started", { username: me.username }),
-});
+async function shutdown(signal: string): Promise<void> {
+  if (stopping) return;
+  stopping = true;
+  logger.info("Shutting down", { signal });
+  await bot.stop().catch(() => {});
+  flushLogs();
+  process.exit(0);
+}
+
+process.once("SIGINT", () => void shutdown("SIGINT"));
+process.once("SIGTERM", () => void shutdown("SIGTERM"));
+
+void bot
+  .start({
+    drop_pending_updates: true,
+    onStart: (me) => logger.info("Polling started", { username: me.username }),
+  })
+  .catch((err) => {
+    if (stopping) return; // штатная остановка, не ошибка
+    logger.error("Polling failed", { error: String(err) });
+    flushLogs();
+    process.exit(1);
+  });

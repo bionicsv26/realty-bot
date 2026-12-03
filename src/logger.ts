@@ -38,3 +38,5 @@ export const logger: DialogLogger = {
   warn: wrap("warn"),
   error: wrap("error"),
 };
+
+export const flushLogs = (): void => base.flush();
