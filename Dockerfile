@@ -1,5 +1,5 @@
 # ─── Сборка ────────────────────────────────────────────────────────────────
-FROM node:24-slim AS build
+FROM node:25-slim AS build
 WORKDIR /app
 
 COPY package*.json ./
@@ -10,7 +10,7 @@ COPY src ./src
 RUN npm run build
 
 # ─── Рантайм ───────────────────────────────────────────────────────────────
-FROM node:24-slim
+FROM node:25-slim
 WORKDIR /app
 
 ENV NODE_ENV=production
