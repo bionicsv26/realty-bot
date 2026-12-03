@@ -13,7 +13,7 @@
   "dependencies": {
     "@bionicsv/grammy-dialogs": "0.4.0",
     "@grammyjs/runner": "^2.0.3",
-    "google-auth-library": "^9.15.0",
+    "google-auth-library": "^11.3.4",
     "grammy": "^1.48.0",
     "https-proxy-agent": "^9.1.0",
     "pino": "^10.4.0",
