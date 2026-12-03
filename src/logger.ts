@@ -2,29 +2,29 @@ import pino from "pino";
 import type { DialogLogger } from "@bionicsv/grammy-dialogs";
 import { config } from "./config.js";
 
+const targets: pino.TransportTargetOptions[] = [
+  { target: "pino/file", options: { destination: 1 } },
+];
+
+if (config.LOG_FILE) {
+  targets.push({
+    target: "pino-roll",
+    options: {
+      file: config.LOG_FILE,
+      extension: ".log",
+      size: "10m",
+      limit: { count: 10 },
+      mkdir: true,
+    },
+  });
+}
+
 const base = pino(
   {
     level: config.LOG_LEVEL,
-    // Контакты пользователей не должны уезжать в логи в открытом виде.
     redact: { paths: ["state.contact", "contact"], censor: "[redacted]" },
   },
-  pino.transport({
-    targets: [
-      // stdout — для Docker и системы сбора логов
-      { target: "pino/file", options: { destination: 1 } },
-      // файл с ротацией по 10 МБ, храним 10 файлов
-      {
-        target: "pino-roll",
-        options: {
-          file: "logs/bot",
-          extension: ".log",
-          size: "10m",
-          limit: { count: 10 },
-          mkdir: true,
-        },
-      },
-    ],
-  }),
+  pino.transport({ targets }),
 );
 
 const wrap =
