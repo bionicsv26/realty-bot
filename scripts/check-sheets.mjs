@@ -1,7 +1,12 @@
+import { readFileSync } from 'node:fs';
 import { GoogleAuth } from 'google-auth-library';
 
+const credentials = JSON.parse(
+  readFileSync(process.env.GOOGLE_SHEETS_CREDENTIALS, 'utf8'),
+);
+
 const auth = new GoogleAuth({
-  keyFile: process.env.GOOGLE_SHEETS_CREDENTIALS,
+  credentials,
   scopes: ['https://www.googleapis.com/auth/spreadsheets'],
 });
 const client = await auth.getClient();
