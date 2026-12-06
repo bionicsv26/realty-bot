@@ -20,8 +20,7 @@ export async function appendLeadRow(
   sheetName: string,
   row: string[],
 ): Promise<void> {
-  const client = await auth.getClient();
-  const { token } = await client.getAccessToken();
+  const token = await getAccessToken();
   if (!token) throw new Error("Не удалось получить access token Google Sheets");
 
   const range = encodeURIComponent(`${sheetName}!A1`);
@@ -45,4 +44,11 @@ export async function appendLeadRow(
   }
 
   logger.info("Lead saved to sheet", { sheetName, cols: row.length });
+}
+
+export async function getAccessToken(): Promise<string> {
+  const client = await auth.getClient();
+  const { token } = await client.getAccessToken();
+  if (!token) throw new Error("Не удалось получить access token Google Sheets");
+  return token;
 }
