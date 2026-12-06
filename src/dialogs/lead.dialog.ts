@@ -94,7 +94,10 @@ export function createLeadDialog(submit: SubmitLead) {
             .text("🏠 Хочу купить", "buy")
             .text("🏠 Хочу продать", "sell")
             .row()
-            .url('О библиотеке', 'https://github.com/bionicsv26/grammy-dialogs'),
+            .url(
+              "О библиотеке",
+              "https://github.com/bionicsv26/grammy-dialogs",
+            ),
         }),
         actions: {
           buy: async (ctx, m) => {
@@ -298,13 +301,7 @@ export function createLeadDialog(submit: SubmitLead) {
           keyboard: new InlineKeyboard().text("Да", "menu"),
         }),
         actions: {
-          menu: async (ctx, m) => {
-            const data = ctx.data as Record<string, unknown>;
-            for (const k of Object.keys(data)) delete data[k];
-
-            await m.goTo(ctx, "menu");
-            ctx.frame.history.length = 0;
-          },
+          menu: (ctx, m) => m.restart(ctx, "lead", { reuseMessage: true }),
         },
       },
     ],
