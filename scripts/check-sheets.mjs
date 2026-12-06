@@ -1,16 +1,16 @@
 import { readFileSync } from 'node:fs';
-import { GoogleAuth } from 'google-auth-library';
+import { JWT } from 'google-auth-library';
 
 const credentials = JSON.parse(
   readFileSync(process.env.GOOGLE_SHEETS_CREDENTIALS, 'utf8'),
 );
 
-const auth = new GoogleAuth({
-  credentials,
+const jwt = new JWT({
+  email: credentials.client_email,
+  key: credentials.private_key,
   scopes: ['https://www.googleapis.com/auth/spreadsheets'],
 });
-const client = await auth.getClient();
-const { token } = await client.getAccessToken();
+const { token } = await jwt.getAccessToken();
 
 const url =
   `https://sheets.googleapis.com/v4/spreadsheets/${process.env.GOOGLE_SHEETS_ID}` +

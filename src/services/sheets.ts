@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { GoogleAuth } from "google-auth-library";
+import { JWT } from "google-auth-library";
 import { config } from "../config.js";
 import { logger } from "../logger.js";
 
@@ -7,21 +7,23 @@ const credentials = JSON.parse(
   readFileSync(config.GOOGLE_SHEETS_CREDENTIALS, "utf8"),
 ) as { client_email: string; private_key: string };
 
-const auth = new GoogleAuth({
-  credentials,
+const jwt = new JWT({
+  email: credentials.client_email,
+  key: credentials.private_key,
   scopes: ["https://www.googleapis.com/auth/spreadsheets"],
 });
 
-/**
- * Дописывает строку в конец листа. Без `get_all_values` из оригинала:
- * `:append` сам находит конец таблицы — один запрос вместо скачивания листа.
- */
+export async function getAccessToken(): Promise<string> {
+  const { token } = await jwt.getAccessToken();
+  if (!token) throw new Error("Не удалось получить access token Google Sheets");
+  return token;
+}
+
 export async function appendLeadRow(
   sheetName: string,
   row: string[],
 ): Promise<void> {
   const token = await getAccessToken();
-  if (!token) throw new Error("Не удалось получить access token Google Sheets");
 
   const range = encodeURIComponent(`${sheetName}!A1`);
   const url =
@@ -44,11 +46,4 @@ export async function appendLeadRow(
   }
 
   logger.info("Lead saved to sheet", { sheetName, cols: row.length });
-}
-
-export async function getAccessToken(): Promise<string> {
-  const client = await auth.getClient();
-  const { token } = await client.getAccessToken();
-  if (!token) throw new Error("Не удалось получить access token Google Sheets");
-  return token;
 }
